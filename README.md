@@ -17,7 +17,7 @@
       * [Interactive REPL](#interactive-repl)
       * [Run a Local Script](#run-a-local-script)
       * [Run Inline Code](#run-inline-code)
-      * [Use Full Variant](#use-full-variant)
+      * [Use the UI Variant](#use-the-ui-variant)
       * [Use Nightly Builds](#use-nightly-builds)
    * [Contributing](#contributing)
       * [Build Images](#build-images) 
@@ -40,18 +40,18 @@ docker run arturolang/arturo -e "print 'Hello, World!'"
 
 ## Available Tags
 
-| Tag | Size | Description |
-|-----|------|-------------|
-| `latest`, `mini` | ~ 9 MB | Mini build (default) |
-| `full` | ~ 230 MB | Full build with high-precision math & GUI support |
-| `nightly` | ~ 9 MB | Nightly mini build |
-| `nightly-full` | ~ 23O MB | Nightly full build |
+| Tag | Description |
+|-----|-------------|
+| `latest` | Stable build (default) - fully static, tiny Alpine image |
+| `ui` | Stable build with UI support (webview, dialogs, clipboard) |
+| `nightly` | Nightly build |
+| `nightly-ui` | Nightly build with UI support |
 
 > [!NOTE]
-> Not sure which variant to use? See the [Build Variants documentation](https://arturo-lang.io/documentation/getting-started/#build-variants) for details on mini vs full. Hint: most likely you want need anything other than the default/mini build 😉
+> Not sure which variant to use? The only difference is UI support (`webview`, `dialog`, `popup`, `clipboard`...), which needs GTK & WebKit - and, inside a container, most likely you won't need it 😉
 
 > [!CAUTION]
-> **Tag naming clarification:** In Arturo's context, "latest" typically refers to nightly builds. However, following Docker Hub conventions, the `:latest` tag here points to the **stable mini** variant (our recommended default). For nightly builds, use the `:nightly` or `:nightly-full` tags explicitly.
+> **Tag naming clarification:** In Arturo's context, "latest" typically refers to nightly builds. However, following Docker Hub conventions, the `:latest` tag here points to the **stable** release (our recommended default). For nightly builds, use the `:nightly` or `:nightly-ui` tags explicitly.
 
 ## Usage Examples
 
@@ -70,18 +70,18 @@ docker run -v $(pwd):/workspace arturolang/arturo script.art
 docker run arturolang/arturo -e "print 'Hello from Docker!'"
 ```
 
-### Use Full Variant
+### Use the UI Variant
 ```bash
-docker run -it arturolang/arturo:full
+docker run -it arturolang/arturo:ui
 ```
 
 ### Use Nightly Builds
 ```bash
-# Mini nightly
+# Nightly
 docker run -it arturolang/arturo:nightly
 
-# Full nightly
-docker run -it arturolang/arturo:nightly-full
+# Nightly, with UI
+docker run -it arturolang/arturo:nightly-ui
 ```
 
 ## Contributing
@@ -91,17 +91,17 @@ Want to build and test the images locally? That's actually quite straightforward
 ### Build Images
 
 ```bash
-# Mini (stable)
-docker build -f Dockerfile-stable.mini -t arturo:mini .
+# Stable
+docker build -f Dockerfile-stable -t arturo:latest .
 
-# Full (stable)
-docker build -f Dockerfile-stable -t arturo:full .
+# Stable, with UI
+docker build -f Dockerfile-stable.ui -t arturo:ui .
 
-# Mini (nightly)
-docker build -f Dockerfile-latest.mini -t arturo:nightly .
+# Nightly
+docker build -f Dockerfile-latest -t arturo:nightly .
 
-# Full (nightly)
-docker build -f Dockerfile-latest -t arturo:nightly-full .
+# Nightly, with UI
+docker build -f Dockerfile-latest.ui -t arturo:nightly-ui .
 ```
 
 ---
