@@ -1,0 +1,61 @@
+name: Docker smoke tests
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Build and smoke-test all images
+        shell: bash
+        run: |
+          {
+            printf '## Docker smoke tests\n\n'
+            printf '| Image tag | Dockerfile | Local image size (bytes) | Result |\n'
+            printf '| --- | --- | ---: | --- |\n'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          expected=arturo-docker-smoke-ok
+          failures=0
+          while read -r -u 3 tag dockerfile; do
+            image="arturo-smoke:$tag"
+            size=—
+            printf '::group::%s (%s)\n' "$tag" "$dockerfile"
+            if ! docker build --file "$dockerfile" --tag "$image" .; then
+              result='Build failed'
+            elif ! bytes=$(docker image inspect --format '{{.Size}}' "$image") || [[ ! "$bytes" =~ ^[1-9][0-9]*$ ]]; then
+              result='Image size unavailable'
+            else
+              size=$bytes
+              if output=$(docker run --rm --network none "$image" -e "print \"$expected\"") && [[ "$output" == "$expected" ]]; then
+                result=Passed
+              else
+                printf 'Expected %q, got %q\n' "$expected" "$output"
+                result='Smoke test failed'
+              fi
+            fi
+            printf '::endgroup::\n'
+            printf '| `%s` | `%s` | %s | %s |\n' "$tag" "$dockerfile" "$size" "$result" >> "$GITHUB_STEP_SUMMARY"
+            if [[ "$result" != Passed ]]; then
+              failures=1
+            fi
+          done 3<<'IMAGES'
+          latest Dockerfile-stable
+          ui Dockerfile-stable.ui
+          nightly Dockerfile-latest
+          nightly-ui Dockerfile-latest.ui
+          IMAGES
+
+          exit "$failures"

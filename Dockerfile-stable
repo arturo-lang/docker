@@ -1,9 +1,14 @@
 # Stable release - fully static (musl) build: no extra libraries needed
+FROM alpine:latest AS installer
+
+RUN apk add --no-cache curl unzip bash && \
+    curl -fsSL https://get.arturo-lang.io -o /tmp/install-arturo.sh && \
+    sh /tmp/install-arturo.sh && \
+    test -x /root/.arturo/bin/arturo
+
 FROM alpine:latest
 
-RUN apk add --no-cache --virtual .install curl unzip bash && \
-    curl -sSL https://get.arturo-lang.io | sh && \
-    apk del .install
+COPY --from=installer /root/.arturo/ /root/.arturo/
 
 ENV PATH="/root/.arturo/bin:${PATH}"
 
