@@ -1,18 +1,21 @@
 # Nightly build - with UI (webview, dialogs, clipboard)
-FROM ubuntu:24.04
+FROM ubuntu:24.04 AS ui-base
 
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
-        curl \
-        ca-certificates \
-        unzip \
-        libgtk-3-0 \
-        libwebkit2gtk-4.1-0 && \
-    curl -sSL https://get.arturo-lang.io/latest | sh -s -- --ui && \
-    apt-get purge -y curl unzip && \
-    apt-get autoremove -y && \
-    apt-get clean && \
+    apt-get install -y --no-install-recommends ca-certificates libgtk-3-0 libwebkit2gtk-4.1-0 && \
     rm -rf /var/lib/apt/lists/*
+
+FROM ui-base AS installer
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends curl unzip && \
+    curl -fsSL https://get.arturo-lang.io/latest -o /tmp/install-arturo.sh && \
+    sh /tmp/install-arturo.sh --ui && \
+    test -x /root/.arturo/bin/arturo
+
+FROM ui-base
+
+COPY --from=installer /root/.arturo/ /root/.arturo/
 
 ENV PATH="/root/.arturo/bin:${PATH}"
 

@@ -1,18 +1,21 @@
 # Nightly build
 # (on Debian for now: there are no musl nightlies yet - once there are,
 # this can move to Alpine too, just like the stable image)
+FROM debian:trixie-slim AS installer
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends ca-certificates curl unzip && \
+    curl -fsSL https://get.arturo-lang.io/latest -o /tmp/install-arturo.sh && \
+    sh /tmp/install-arturo.sh && \
+    test -x /root/.arturo/bin/arturo
+
 FROM debian:trixie-slim
 
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
-        curl \
-        ca-certificates \
-        unzip && \
-    curl -sSL https://get.arturo-lang.io/latest | sh && \
-    apt-get purge -y curl unzip && \
-    apt-get autoremove -y && \
-    apt-get clean && \
+    apt-get install -y --no-install-recommends ca-certificates && \
     rm -rf /var/lib/apt/lists/*
+
+COPY --from=installer /root/.arturo/ /root/.arturo/
 
 ENV PATH="/root/.arturo/bin:${PATH}"
 
